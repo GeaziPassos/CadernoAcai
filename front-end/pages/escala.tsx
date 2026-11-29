@@ -273,7 +273,7 @@ const produtosOptions = () => {
   return (
     <>
       <Sidebar />
-      <main className="conteudo">
+      <main className="conteudo conteudo-escala">
         
         
         <header className="escala-header">
@@ -438,11 +438,11 @@ const produtosOptions = () => {
                 </div>
               ))}
 
-            </aside>
-
-            <button type="button" onClick={baixarRelatorio}>
+            <button className="btn-relatorio-escala" type="button" onClick={baixarRelatorio}>
                 Gerar relatório PDF
             </button>
+            </aside>
+
 
         </div>
       </main>

@@ -1,3 +1,8 @@
+
+/* ========================================
+   CONFIGURAÇÕES GERAIS
+======================================== */
+
 * {
     margin: 0;
     padding: 0;
@@ -12,8 +17,9 @@ body {
 }
 
 
-
-
+/* ========================================
+   SIDEBAR
+======================================== */
 
 .sidebar {
     position: fixed;
@@ -21,16 +27,20 @@ body {
     left: 0;
     width: 250px;
     height: 100vh;
+
     background-color: #ffffff;
     border-right: 1px solid #e5e0e8;
+
     padding: 22px 13px;
 }
 
 .logo {
     font-size: 18px;
     font-weight: bold;
+
     padding: 5px 9px 24px;
     border-bottom: 1px solid #e5e0e8;
+
     margin-bottom: 12px;
 }
 
@@ -40,9 +50,9 @@ body {
 }
 
 
-
-
-
+/* ========================================
+   NAVEGAÇÃO
+======================================== */
 
 nav {
     display: flex;
@@ -54,11 +64,16 @@ nav a {
     display: flex;
     align-items: center;
     gap: 10px;
+
     padding: 11px 12px;
+
     border-radius: 7px;
+
     text-decoration: none;
     color: #68636d;
     font-size: 15px;
+
+    transition: background 0.2s, color 0.2s;
 }
 
 nav a:hover {
@@ -78,11 +93,9 @@ nav a.ativo {
 }
 
 
-
-
-
-
-
+/* ========================================
+   CONTEÚDO PRINCIPAL
+======================================== */
 
 .conteudo {
     margin-left: 250px;
@@ -91,12 +104,16 @@ nav a.ativo {
 
 .topbar {
     height: 63px;
+
     background-color: #ffffff;
     border-bottom: 1px solid #e5e0e8;
+
     display: flex;
     align-items: center;
+
     padding: 0 28px;
     gap: 10px;
+
     font-size: 16px;
 }
 
@@ -109,41 +126,62 @@ nav a.ativo {
 }
 
 
-
-
-
+/* ========================================
+   TÍTULO DA PÁGINA
+======================================== */
 
 .titulo-pagina {
     display: flex;
     justify-content: space-between;
     align-items: center;
+
     margin-bottom: 17px;
+    gap: 15px;
 }
 
 .titulo-pagina h2 {
     font-size: 21px;
+    font-weight: 600;
+    color: #29252d;
 }
+
+/* Botão cadastrar */
 
 .btn-cadastrar {
     background-color: #92009c;
     color: #ffffff;
+
     border: none;
-    padding: 10px 14px;
     border-radius: 7px;
+
+    padding: 10px 14px;
+
     font-size: 14px;
+    font-weight: 600;
+
     cursor: pointer;
+    white-space: nowrap;
+
+    transition: background 0.2s, transform 0.2s;
 }
 
-.btn-nova:hover {
+.btn-cadastrar:hover {
     background-color: #750080;
+    transform: translateY(-1px);
 }
 
-/* PAINEL DA EQUIPE */
 
-.painel {
+/* ========================================
+   PAINÉIS
+======================================== */
+
+.painel,
+.painel-relatorios {
     background-color: #ffffff;
+
     border: 1px solid #e4dfe7;
     border-radius: 10px;
+
     padding: 19px 18px;
 }
 
@@ -151,6 +189,7 @@ nav a.ativo {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+
     gap: 15px;
     margin-bottom: 21px;
 }
@@ -170,30 +209,96 @@ nav a.ativo {
     white-space: nowrap;
 }
 
-  
 
+/* ========================================
+   CAMPOS DE PESQUISA
+======================================== */
 
-
-
+.barra-pesquisa,
 .pesquisa {
-    width: 290px;
-    max-width: 100%;
-    padding: 10px;
+    width: 100%;
+    max-width: 290px;
+
+    height: 37px;
+    padding: 8px 11px;
+
+    background-color: #faf9fb;
+
     border: 1px solid #ded9e1;
-    background-color: #fafafa;
     border-radius: 7px;
-    font-size: 14px;
-    margin-bottom: 16px;
+
+    font-family: inherit;
+    font-size: 13px;
+    color: #29252d;
+
+    outline: none;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
 
+.barra-pesquisa::placeholder,
+.pesquisa::placeholder {
+    color: #99929e;
+}
+
+.barra-pesquisa:focus,
 .pesquisa:focus {
-    outline: 1px solid #92009c;
+    border-color: #92009c;
+    box-shadow: 0 0 0 3px rgba(146, 0, 156, 0.08);
+}
+
+/* Pesquisa dentro dos cabeçalhos */
+
+th .barra-pesquisa {
+    display: block;
+    margin-top: 9px;
+
+    width: 100%;
+    max-width: 190px;
+
+    font-weight: normal;
 }
 
 
+/* ========================================
+   FILTROS DE STATUS
+======================================== */
+
+thead select,
+.filtros-relatorio select {
+    height: 34px;
+
+    padding: 0 10px;
+
+    background-color: #faf9fb;
+    border: 1px solid #ded9e1;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+    color: #514b56;
+
+    cursor: pointer;
+    outline: none;
+
+    transition: border-color 0.2s;
+}
+
+thead select {
+    display: block;
+    margin-top: 8px;
+    min-width: 105px;
+}
+
+thead select:focus,
+.filtros-relatorio select:focus {
+    border-color: #92009c;
+}
 
 
-
+/* ========================================
+   TABELAS
+======================================== */
 
 .tabela-container {
     width: 100%;
@@ -208,17 +313,31 @@ table {
 
 thead {
     color: #77717c;
+    background-color: #fcfbfd;
 }
 
 th {
     font-weight: 600;
-    padding: 12px 9px;
+    font-size: 13px;
+
+    padding: 12px 10px;
+
     border-bottom: 1px solid #e3dee5;
+    vertical-align: top;
 }
 
 td {
-    padding: 14px 9px;
+    padding: 14px 10px;
+
     border-bottom: 1px solid #e5e0e8;
+
+    font-size: 13px;
+    color: #39343d;
+    vertical-align: middle;
+}
+
+tbody tr {
+    transition: background 0.2s;
 }
 
 tbody tr:hover {
@@ -229,38 +348,331 @@ tbody tr:last-child td {
     border-bottom: none;
 }
 
+/* Colunas de ações */
+
+tbody td:nth-last-child(-n+2) {
+    white-space: nowrap;
+    width: 1%;
+}
 
 
+/* ========================================
+   BOTÕES DE ORDENAÇÃO
+======================================== */
+
+thead button {
+    margin-left: 9px;
+
+    padding: 5px 9px;
+
+    background-color: #f5edf7;
+    border: 1px solid #ead9ed;
+    border-radius: 5px;
+
+    color: #92009c;
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: background 0.2s;
+}
+
+thead button:hover {
+    background-color: #ead9ed;
+}
 
 
+/* ========================================
+   BOTÕES DAS TABELAS
+======================================== */
+
+/* Estilo geral */
+
+tbody td button {
+    padding: 7px 11px;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+/* Botão de Ativar / Desativar */
+
+tbody td:nth-last-child(2) button {
+    background-color: #f5edf7;
+    border-color: #ead9ed;
+    color: #85008f;
+}
+
+tbody td:nth-last-child(2) button:hover {
+    background-color: #ead9ed;
+}
+
+/* Botão Editar */
+
+tbody td:last-child button {
+    background-color: #f3f3f5;
+    border-color: #e5e3e8;
+    color: #514b56;
+}
+
+tbody td:last-child button:hover {
+    background-color: #e8e6eb;
+    border-color: #d6d2db;
+}
 
 
+/* ========================================
+   STATUS
+======================================== */
 
 .status {
     display: inline-block;
+
     background-color: #f5f2f7;
     border-radius: 20px;
+
     padding: 5px 10px;
+
     font-size: 12px;
 }
 
 .etiqueta {
     display: inline-block;
+
     background-color: #fafafa;
     border: 1px solid #e5e0e8;
     border-radius: 20px;
+
     padding: 5px 10px;
+
     font-size: 12px;
 }
 
 
+/* ========================================
+   MODAIS
+======================================== */
+
+dialog {
+    position: fixed;
+
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: 390px;
+    max-width: calc(100% - 30px);
+
+    padding: 25px;
+
+    background-color: #ffffff;
+
+    border: 1px solid #e5e0e8;
+    border-radius: 12px;
+
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+
+    color: #29252d;
+}
+
+dialog::backdrop {
+    background-color: rgba(25, 18, 28, 0.4);
+    backdrop-filter: blur(2px);
+}
+
+dialog h2 {
+    font-size: 18px;
+    margin-bottom: 22px;
+}
+
+/* Formulários dos modais */
+
+dialog form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+dialog label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #514b56;
+}
+
+dialog input {
+    width: 100%;
+    height: 38px;
+
+    padding: 8px 10px;
+
+    background-color: #faf9fb;
+    border: 1px solid #ded9e1;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 13px;
+    color: #29252d;
+
+    outline: none;
+}
+
+dialog input:focus {
+    border-color: #92009c;
+    box-shadow: 0 0 0 3px rgba(146, 0, 156, 0.08);
+}
+
+/* Botões dos formulários */
+
+dialog form button {
+    height: 37px;
+    padding: 0 13px;
+
+    border: none;
+    border-radius: 6px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: background 0.2s;
+}
+
+/* Salvar */
+
+dialog form button[type="submit"] {
+    margin-top: 12px;
+
+    background-color: #92009c;
+    color: #ffffff;
+}
+
+dialog form button[type="submit"]:hover {
+    background-color: #750080;
+}
+
+/* Cancelar */
+
+dialog form button[type="button"] {
+    background-color: #f1eff3;
+    color: #625c66;
+}
+
+dialog form button[type="button"]:hover {
+    background-color: #e5e1e8;
+}
 
 
+/* ========================================
+   PAINEL DE RELATÓRIOS
+======================================== */
+
+.painel-relatorios {
+    margin: 0 28px 28px;
+}
+
+.painel-relatorios h3,
+.painel > h3 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 18px;
+    color: #29252d;
+}
+
+/* Organização dos filtros */
+
+.filtros-relatorio {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.filtros-relatorio > div,
+.filtros-relatorio > label {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    color: #625c66;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Campos de data e ano */
+
+.filtros-relatorio input {
+    height: 36px;
+    min-width: 145px;
+
+    padding: 7px 10px;
+
+    background-color: #faf9fb;
+    border: 1px solid #ded9e1;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 12px;
+    color: #514b56;
+
+    outline: none;
+}
+
+.filtros-relatorio input:focus {
+    border-color: #92009c;
+    box-shadow: 0 0 0 3px rgba(146, 0, 156, 0.08);
+}
+
+.filtros-relatorio select {
+    min-width: 145px;
+}
+
+/* Botão de gerar relatório */
+
+.filtros-relatorio > button {
+    height: 36px;
+
+    padding: 0 16px;
+
+    background-color: #92009c;
+    border: none;
+    border-radius: 6px;
+
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.filtros-relatorio > button:hover {
+    background-color: #750080;
+    transform: translateY(-1px);
+}
+
+.filtros-relatorio > button:disabled {
+    background-color: #b99abc;
+    cursor: not-allowed;
+    transform: none;
+}
 
 
-
+/* ========================================
+   RESPONSIVIDADE
+======================================== */
 
 @media (max-width: 900px) {
+
     .sidebar {
         width: 190px;
     }
@@ -280,9 +692,14 @@ tbody tr:last-child td {
     .contador {
         white-space: normal;
     }
+
+    .painel-relatorios {
+        margin: 0 18px 18px;
+    }
 }
 
 @media (max-width: 600px) {
+
     .sidebar {
         width: 65px;
         padding: 15px 7px;
@@ -321,16 +738,61 @@ tbody tr:last-child td {
         padding: 14px 10px;
     }
 
+    .titulo-pagina {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
     .titulo-pagina h2 {
         font-size: 19px;
     }
 
-    .btn-nova {
+    .btn-cadastrar {
         font-size: 12px;
         padding: 9px;
     }
 
     .painel {
         padding: 13px 10px;
+    }
+
+    .barra-pesquisa {
+        max-width: 100%;
+    }
+
+    .painel-relatorios {
+        margin: 0 10px 15px;
+        padding: 14px 10px;
+    }
+
+    .filtros-relatorio {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .filtros-relatorio > div,
+    .filtros-relatorio > label {
+        width: 100%;
+    }
+
+    .filtros-relatorio input,
+    .filtros-relatorio select,
+    .filtros-relatorio > button {
+        width: 100%;
+    }
+
+    dialog {
+        padding: 19px;
+    }
+
+    th,
+    td {
+        padding: 11px 8px;
+    }
+
+    tbody td button {
+        padding: 7px 8px;
+        font-size: 11px;
     }
 }

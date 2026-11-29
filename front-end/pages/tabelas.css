@@ -1,0 +1,201 @@
+/* ==========================================================
+   TABELAS DE CADASTRO: Pessoas, Produtos e Máquinas
+   Importe DEPOIS do site.css:
+
+   import "../pessoas/site.css";
+   import "../pessoas/tabelas.css";
+
+   Escopado em .painel-lista / .tabela-lista, então não mexe
+   em nenhuma outra tela.
+========================================================== */
+
+
+/* ----------------------------------------------------------
+   CARD (ocupa a largura toda, como antes)
+---------------------------------------------------------- */
+
+.painel-lista {
+    padding: 8px 18px 12px;
+}
+
+/* Mês / Ano / Data com a mesma altura e alinhados */
+.painel-relatorios.limitado .filtros-relatorio select,
+.painel-relatorios.limitado .filtros-relatorio input {
+    height: 36px;
+    min-width: 150px;
+}
+
+
+/* ----------------------------------------------------------
+   TABELA: colunas com larguras definidas
+---------------------------------------------------------- */
+
+.tabela-lista {
+    table-layout: fixed;
+}
+
+.tabela-lista th.col-nome   { width: 40%; }
+.tabela-lista th.col-status { width: 30%; }
+.tabela-lista th.col-acoes  { width: 30%; }
+
+/* Máquinas: 4 colunas */
+.tabela-maquinas th.col-linha  { width: 25%; }
+.tabela-maquinas th.col-tag    { width: 25%; }
+.tabela-maquinas th.col-status { width: 25%; }
+.tabela-maquinas th.col-acoes  { width: 25%; }
+
+/* Anula a regra global "width: 1%" das duas últimas colunas */
+.tabela-lista tbody td:nth-last-child(-n+2) {
+    width: auto;
+}
+
+.tabela-lista th {
+    vertical-align: middle;
+    padding: 14px 12px;
+    white-space: nowrap;
+}
+
+.tabela-lista td {
+    padding: 12px;
+}
+
+.tabela-lista thead {
+    background-color: #fbf9fc;
+}
+
+
+/* ----------------------------------------------------------
+   HEADER: título + busca (+ botão) na mesma linha
+---------------------------------------------------------- */
+
+.tabela-lista .th-linha {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tabela-lista .th-titulo {
+    flex-shrink: 0;
+}
+
+/* Busca logo depois do título */
+.tabela-lista .th-linha .barra-pesquisa {
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 80px;
+    max-width: 230px;
+    height: 34px;
+    margin: 0;
+    font-weight: normal;
+}
+
+/* A→Z no final da coluna */
+.tabela-lista .th-linha button {
+    margin-left: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Select de status: menor na horizontal, na mesma linha do título */
+.tabela-lista .th-linha select {
+    display: inline-block;
+    margin: 0;
+    width: 88px;
+    min-width: 0;
+    padding: 0 6px;
+}
+
+
+/* ----------------------------------------------------------
+   AÇÕES
+---------------------------------------------------------- */
+
+.tabela-lista td.col-acoes {
+    white-space: nowrap;
+}
+
+.tabela-lista td.col-acoes button + button {
+    margin-left: 8px;
+}
+
+.tabela-lista td.col-acoes button:first-child {
+    background-color: #f5edf7;
+    border-color: #ead9ed;
+    color: #85008f;
+}
+
+.tabela-lista td.col-acoes button:first-child:hover {
+    background-color: #ead9ed;
+}
+
+
+/* ----------------------------------------------------------
+   RESPONSIVO
+---------------------------------------------------------- */
+
+@media (max-width: 900px) {
+
+    .tabela-lista {
+        table-layout: auto;
+        min-width: 680px;
+    }
+
+    .tabela-lista th.col-nome,
+    .tabela-maquinas th.col-linha {
+        width: auto;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .tabela-lista .th-linha {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .tabela-lista .th-linha .barra-pesquisa {
+        max-width: 100%;
+        order: 3;
+        flex-basis: 100%;
+    }
+}
+
+
+/* ----------------------------------------------------------
+   AVISO DE CADASTRO (sucesso / erro)
+---------------------------------------------------------- */
+
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    z-index: 1000;
+
+    padding: 12px 18px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    animation: toast-entrada 0.2s ease-out;
+}
+
+.toast.sucesso {
+    background-color: #e8f6ec;
+    border-color: #bfe3c9;
+    color: #1f7a3d;
+}
+
+.toast.erro {
+    background-color: #fdecec;
+    border-color: #f3c3c3;
+    color: #a12626;
+}
+
+@keyframes toast-entrada {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}

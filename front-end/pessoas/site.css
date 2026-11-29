@@ -314,6 +314,7 @@ table {
 thead {
     color: #77717c;
     background-color: #fcfbfd;
+    height: 30px;
 }
 
 th {

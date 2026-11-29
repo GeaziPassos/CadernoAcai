@@ -4,7 +4,9 @@ import { gerarRelatorioAtividades } from "../relatorios/gerarRelatorioAtividades
 
 import {useState} from "react";
 import {useEffect} from "react";
+import {useRef} from "react";
 import "../pessoas/site.css";
+import "./tabelas.css";
 
 interface Pessoa{
     id: number;
@@ -27,7 +29,18 @@ function Pessoas() {
     const [filtroNome, setFiltroNome] = useState("")
     const [ordem, setOrdem] = useState<"asc" | "desc">("asc");
     const [pessoa, setPessoa] = useState<Pessoa>();
-    
+
+    const [mensagem, setMensagem] = useState<{tipo: "sucesso" | "erro"; texto: string} | null>(null);
+    const timerMensagem = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+    function mostrarMensagem(tipo: "sucesso" | "erro", texto: string) {
+        if (timerMensagem.current) clearTimeout(timerMensagem.current);
+
+        setMensagem({tipo, texto});
+
+        timerMensagem.current = setTimeout(() => setMensagem(null), 4000);
+    }
+
     async function carregarPessoas(){
         const resposta = await fetch(`http://localhost:3006/pessoas?ordem=${ordem}`);
 
@@ -39,55 +52,40 @@ function Pessoas() {
     async function cadastrarPessoa(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        const resposta = await fetch("http://localhost:3006/pessoas", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({nome: nome})
-        });
+        try {
+            const resposta = await fetch("http://localhost:3006/pessoas", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({nome: nome})
+            });
 
-        await carregarPessoas();
+            if (!resposta.ok) {
+                throw new Error("Erro ao cadastrar pessoa.");
+            }
 
-        setNome("")
-        setModalAberto(false);
+            await carregarPessoas();
+
+            setNome("")
+            setModalAberto(false);
+            mostrarMensagem("sucesso", "Pessoa cadastrada com sucesso!");
+        } catch (erro) {
+            console.error("Erro ao cadastrar pessoa:", erro);
+            mostrarMensagem("erro", "Não foi possível cadastrar a pessoa.");
+        }
     }
 
     async function editarPessoa(event: React.FormEvent<HTMLFormElement>, pessoa: Pessoa) {
-
         event.preventDefault();
-        const resposta = await fetch("http://localhost:3006/pessoas/update", {
+
+        await fetch("http://localhost:3006/pessoas/update", {
             method: "PUT",
-            headers: {"Content-type": "application/json"},
+            headers: {"Content-Type": "application/json"},
             body: JSON.stringify({pessoa: pessoa})
         })
-        console.log("estou aquio iaaaaaa")
-        
+
         setPessoa(undefined);
         await carregarPessoas();
     }
-
-    useEffect(() => {
-        carregarPessoas()
-    }, []);
-    
-    const pessoasFiltradasStatus = pessoas.filter((pessoa) => {
-        if (filtroStatus === "ativos"){
-            return pessoa.ativo === true;
-        }  
-
-        if(filtroStatus === "inativos"){
-            return pessoa.ativo === false;
-        }
-
-        return true;
-    })
-
-    const pessoasFiltradasNome = pessoasFiltradasStatus.filter((pessoa) => {
-        if(pessoa.nome.toLowerCase().includes(filtroNome.toLowerCase())){
-            return true;
-        }
-
-    return false
-    })
 
     async function alterarStatusPessoa(pessoa: Pessoa) {
         if(pessoa.ativo){
@@ -107,6 +105,29 @@ function Pessoas() {
         await carregarPessoas();
     }
 
+    // Carrega ao abrir a tela e sempre que a ordem mudar
+    useEffect(() => {
+        carregarPessoas();
+    }, [ordem]);
+
+    const pessoasFiltradasStatus = pessoas.filter((pessoa) => {
+        if (filtroStatus === "ativos"){
+            return pessoa.ativo === true;
+        }
+
+        if(filtroStatus === "inativos"){
+            return pessoa.ativo === false;
+        }
+
+        return true;
+    })
+
+    const pessoasFiltradasNome = pessoasFiltradasStatus.filter((pessoa) =>
+        pessoa.nome.toLowerCase().includes(filtroNome.toLowerCase())
+    )
+
+
+    /* ---------------- Relatório ---------------- */
 
     const [dataInicio, setDataInicio] = useState(() => {
         const hoje = new Date();
@@ -119,7 +140,6 @@ function Pessoas() {
     });
 
     const [gerandoRelatorio, setGerandoRelatorio] = useState(false);
-
 
     async function gerarRelatorio() {
         if (dataInicio > dataFim) {
@@ -163,22 +183,24 @@ function Pessoas() {
     }
 
 
-    useEffect(() => {
-        carregarPessoas();
-    }, [ordem]);
-
     return(
         <>
             <Sidebar/>
-            
+
             <main className="conteudo">
 
-                <section className="pagina">        
+                {mensagem && (
+                    <div className={`toast ${mensagem.tipo}`} role="status">
+                        {mensagem.texto}
+                    </div>
+                )}
+
+                <section className="pagina">
 
                     <div className="titulo-pagina">
                         <h2>Pessoas</h2>
 
-                        <button onClick={()=> setModalAberto(true)} className="btn-cadastrar">
+                        <button onClick={() => setModalAberto(true)} className="btn-cadastrar">
                             + Nova Pessoa
                         </button>
 
@@ -192,11 +214,11 @@ function Pessoas() {
                                     <label htmlFor="nome">Nome:</label>
 
                                     <input
-                                    type="text"
-                                    id="nome"
-                                    value={nome}
-                                    onChange={(e) => setNome(e.target.value)}
-                                    required
+                                        type="text"
+                                        id="nome"
+                                        value={nome}
+                                        onChange={(e) => setNome(e.target.value)}
+                                        required
                                     />
 
                                     <button type="submit">
@@ -213,38 +235,50 @@ function Pessoas() {
                         )}
                     </div>
 
-                    <div className="painel">
-
-                        <input
-                        type="search" 
-                        className="barra-pesquisa"
-                        placeholder="Buscar por nome..."
-                        value = {filtroNome}
-                        onChange={(e) => setFiltroNome(e.target.value)}
-                        />
+                    <div className="painel painel-lista">
 
                         <div className="tabela-container">
 
-                            <table>
+                            <table className="tabela-lista">
                                 <thead>
                                     <tr>
-                                        <th>Nome</th>
-                                            <button onClick={() => setOrdem(ordem === "asc" ? "desc" : "asc")}>
-                                                {ordem === "asc" ? "A → Z" : "Z → A"}
-                                            </button>
-                                        <th>Dupla</th>
-                                        <th>
-                                            Status
-                                            <select
-                                                value={filtroStatus}
-                                                onChange={(e) => setFiltroStatus(e.target.value)}
-                                            >
-                                                <option value="todos">Todos</option> 
-                                                <option value="ativos">Ativos</option> 
-                                                <option value="inativos">Inativos</option> 
+                                        <th className="col-nome">
+                                            <div className="th-linha">
+                                                <span className="th-titulo">Nome</span>
 
-                                            </select>
+                                                <input
+                                                    type="search"
+                                                    className="barra-pesquisa"
+                                                    placeholder="Buscar por nome..."
+                                                    value={filtroNome}
+                                                    onChange={(e) => setFiltroNome(e.target.value)}
+                                                />
+
+                                                <button
+                                                    className="btn-ordem"
+                                                    onClick={() => setOrdem(ordem === "asc" ? "desc" : "asc")}
+                                                >
+                                                    {ordem === "asc" ? "A → Z" : "Z → A"}
+                                                </button>
+                                            </div>
                                         </th>
+
+                                        <th className="col-status">
+                                            <div className="th-linha">
+                                                <span className="th-titulo">Status</span>
+
+                                                <select
+                                                    value={filtroStatus}
+                                                    onChange={(e) => setFiltroStatus(e.target.value)}
+                                                >
+                                                    <option value="todos">Todos</option>
+                                                    <option value="ativos">Ativos</option>
+                                                    <option value="inativos">Inativos</option>
+                                                </select>
+                                            </div>
+                                        </th>
+
+                                        <th className="col-acoes">Ações</th>
                                     </tr>
                                 </thead>
 
@@ -254,22 +288,16 @@ function Pessoas() {
 
                                             <td>{pessoa.nome}</td>
 
-                                            <td>{/*Dupla futuramente*/}</td>
-
                                             <td>{pessoa.ativo ? "Ativo" : "Inativo"}</td>
 
-                                            <td>
-                                                <button 
-                                                    onClick={() => alterarStatusPessoa(pessoa)}>
+                                            <td className="col-acoes">
+                                                <button onClick={() => alterarStatusPessoa(pessoa)}>
                                                     {pessoa.ativo ? "Desativar" : "Ativar"}
                                                 </button>
-                                            </td>
-                                            
-                                            <td>
-                                                <button onClick={() => setPessoa(pessoa)}>
-                                                Editar
-                                                </button>
 
+                                                <button onClick={() => setPessoa(pessoa)}>
+                                                    Editar
+                                                </button>
                                             </td>
 
                                         </tr>
@@ -278,34 +306,36 @@ function Pessoas() {
 
                             </table>
 
-                                    {pessoa && (
-                                        <dialog open>
+                            {pessoa && (
+                                <dialog open>
 
-                                            <h2>Editar Pessoa</h2>
+                                    <h2>Editar Pessoa</h2>
 
-                                            <form onSubmit={(event) => editarPessoa(event, pessoa)}>
+                                    <form onSubmit={(event) => editarPessoa(event, pessoa)}>
 
-                                                <label htmlFor="nomeEditar">Nome:</label>
+                                        <label htmlFor="nomeEditar">Nome:</label>
 
-                                                <input
-                                                type="text" 
-                                                id="nomeEditar"
-                                                value={pessoa.nome}
-                                                onChange={(e) => setPessoa({
-                                                    ...pessoa,
-                                                    nome: e.target.value
-                                                })}
-                                                required
-                                                />
+                                        <input
+                                            type="text"
+                                            id="nomeEditar"
+                                            value={pessoa.nome}
+                                            onChange={(e) => setPessoa({
+                                                ...pessoa,
+                                                nome: e.target.value
+                                            })}
+                                            required
+                                        />
 
-                                                <button type="submit">Salvar</button>
+                                        <button type="submit">Salvar</button>
 
-                                                <button type="button" onClick={() => setPessoa(undefined)}>Cancelar</button>
-                                           
-                                            </form>
+                                        <button type="button" onClick={() => setPessoa(undefined)}>
+                                            Cancelar
+                                        </button>
 
-                                        </dialog>
-                                    )}
+                                    </form>
+
+                                </dialog>
+                            )}
 
                         </div>
 
@@ -313,7 +343,7 @@ function Pessoas() {
 
                 </section>
 
-                <div className="painel-relatorios">
+                <div className="painel-relatorios limitado">
 
                     <h3>Relatório de atividades e rodízio</h3>
 

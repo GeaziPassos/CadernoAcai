@@ -4,7 +4,9 @@ import { gerarRelatorioMensal } from "../relatorios/gerarRelatorioMensal.js";
 
 import {useState} from "react";
 import {useEffect} from "react";
+import {useRef} from "react";
 import "../pessoas/site.css";
+import "./tabelas.css";
 
 interface Produto{
     id: number;
@@ -16,9 +18,20 @@ function Produtos(){
     const [modalAberto, setModalAberto] = useState(false);
     const [nome, setNome] = useState("");
     const [produtos, setProdutos] = useState<Produto[]>([]);
-    const [filtroStatus, setFiltroStatus] = useState("ativo");
+    const [filtroStatus, setFiltroStatus] = useState("ativos");
     const [filtroNome, setFiltroNome] = useState("");
     const [produto, setProduto] = useState<Produto>();
+
+    const [mensagem, setMensagem] = useState<{tipo: "sucesso" | "erro"; texto: string} | null>(null);
+    const timerMensagem = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+    function mostrarMensagem(tipo: "sucesso" | "erro", texto: string) {
+        if (timerMensagem.current) clearTimeout(timerMensagem.current);
+
+        setMensagem({tipo, texto});
+
+        timerMensagem.current = setTimeout(() => setMensagem(null), 4000);
+    }
     const [ordem, setOrdem] = useState<"asc" | "desc">("asc")
 
     const dataAtual = new Date();
@@ -46,11 +59,9 @@ function Produtos(){
         }
     }
 
-
-
     async function carregarProdutos(){
         const resposta = await fetch(`http://localhost:3006/produtos?ordem=${ordem}`);
-        
+
         const dados: Produto[] = await resposta.json();
 
         setProdutos(dados);
@@ -59,152 +70,174 @@ function Produtos(){
     async function cadastrarProduto(event: React.FormEvent<HTMLFormElement>){
         event.preventDefault();
 
-        const reposta = await fetch("http://localhost:3006/produtos", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({nome: nome})
-        });
+        try {
+            const resposta = await fetch("http://localhost:3006/produtos", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({nome: nome})
+            });
 
-        await carregarProdutos();
+            if (!resposta.ok) {
+                throw new Error("Erro ao cadastrar produto.");
+            }
 
-        setNome("");
-        setModalAberto(false);
-    }   
+            await carregarProdutos();
 
-    
-    const produtosFiltradosStatus = produtos.filter((produto) => {
-        if(filtroStatus === "ativos"){
-            return produto.ativo === true;
+            setNome("");
+            setModalAberto(false);
+            mostrarMensagem("sucesso", "Produto cadastrado com sucesso!");
+        } catch (erro) {
+            console.error("Erro ao cadastrar produto:", erro);
+            mostrarMensagem("erro", "Não foi possível cadastrar o produto.");
         }
-        
-        if(filtroStatus === "inativos"){
-            return produto.ativo === false;
-        }
-        
-        return true;
-    })
-    
-    const produtosFiltradoNome = produtosFiltradosStatus.filter((produto) => {
-        if(produto.nome.toLowerCase().includes(filtroNome.toLowerCase())){
-            return produto;
-        }
-        
-        return false;
-    })
-    
+    }
+
     async function alterarStatusProduto(produto: Produto) {
         if(produto.ativo) {
-            const alterarStatus = await fetch("http://localhost:3006/produtos/deactivate", {
+            await fetch("http://localhost:3006/produtos/deactivate", {
                 method: "PATCH",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({id: produto.id})
             })
         }else{
-            
-            const alterarStatus = await fetch("http://localhost:3006/produtos/reactivate", {
+            await fetch("http://localhost:3006/produtos/reactivate", {
                 method: "PATCH",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({id: produto.id})
             })
         }
-        
-        await carregarProdutos();
 
-        console.log("aqui")
+        await carregarProdutos();
     }
 
-    async function editarProduto(event: React.FormEvent<HTMLFormElement> ,produto: Produto) {
-        event.preventDefault;
+    async function editarProduto(event: React.FormEvent<HTMLFormElement>, produto: Produto) {
+        event.preventDefault();
 
-        const resposta = await fetch("http://localhost:3006/produtos/update", {
-            method: "UPDATE",
+        await fetch("http://localhost:3006/produtos/update", {
+            method: "PUT",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({dados: produto})
         })
+
+        setProduto(undefined);
+        await carregarProdutos();
     }
-  
+
     useEffect(() => {
         carregarProdutos();
     }, [ordem]);
-    
+
+    const produtosFiltradosStatus = produtos.filter((produto) => {
+        if(filtroStatus === "ativos"){
+            return produto.ativo === true;
+        }
+
+        if(filtroStatus === "inativos"){
+            return produto.ativo === false;
+        }
+
+        return true;
+    })
+
+    const produtosFiltradoNome = produtosFiltradosStatus.filter((produto) =>
+        produto.nome.toLowerCase().includes(filtroNome.toLowerCase())
+    )
+
     return(
         <>
             <Sidebar />
 
-                <main className="conteudo">
+            <main className="conteudo">
 
-                    <section className="pagina">
+                {mensagem && (
+                    <div className={`toast ${mensagem.tipo}`} role="status">
+                        {mensagem.texto}
+                    </div>
+                )}
 
-                        <div className="titulo-pagina">
-                            <h2>Produtos</h2>
-                            
-                            <button onClick={() => setModalAberto(true)} className="btn-cadastrar">
-                                + Novo Produto
-                            </button>
+                <section className="pagina">
 
-                            {modalAberto &&(
-                                <dialog open>
+                    <div className="titulo-pagina">
+                        <h2>Produtos</h2>
 
-                                    <h2>Cadastrar Produto</h2>
+                        <button onClick={() => setModalAberto(true)} className="btn-cadastrar">
+                            + Novo Produto
+                        </button>
 
-                                    <form onSubmit={cadastrarProduto}>
-                                        
-                                        <label htmlFor="nome">Nome:</label>
+                        {modalAberto && (
+                            <dialog open>
 
-                                        <input
+                                <h2>Cadastrar Produto</h2>
+
+                                <form onSubmit={cadastrarProduto}>
+
+                                    <label htmlFor="nome">Nome:</label>
+
+                                    <input
                                         type="text"
                                         id="nome"
                                         value={nome}
                                         onChange={(e) => setNome(e.target.value)}
                                         required
-                                        />
+                                    />
 
-                                        <button type="submit">
-                                            Salvar
-                                        </button>
+                                    <button type="submit">
+                                        Salvar
+                                    </button>
 
-                                        <button type="button" onClickCapture={() => setModalAberto(false)}>
-                                            Cancelar
-                                        </button>
-                                    </form >
-                                
-                                </dialog>
+                                    <button type="button" onClick={() => setModalAberto(false)}>
+                                        Cancelar
+                                    </button>
+                                </form>
 
-                            )}
-                        </div>
+                            </dialog>
+                        )}
+                    </div>
 
-                        <div className="painel">
+                    <div className="painel painel-lista">
 
-                            <input type="search"
-                            className="barra-pesquisa"
-                            placeholder="Buscar por nome..."
-                            value={filtroNome}
-                            onChange={(e) => setFiltroNome(e.target.value)}
-                            />
+                        <div className="tabela-container">
 
-                            <div className="tabela-container">
-                        
-                            <table>
+                            <table className="tabela-lista">
                                 <thead>
                                     <tr>
-                                        <th>
-                                            Nome
-                                            <button onClick={() => setOrdem(ordem === "asc" ? "desc" : "asc")}>
-                                                {ordem === "asc" ? "A → Z" : "Z → A"}
-                                            </button>
+                                        <th className="col-nome">
+                                            <div className="th-linha">
+                                                <span className="th-titulo">Nome</span>
+
+                                                <input
+                                                    type="search"
+                                                    className="barra-pesquisa"
+                                                    placeholder="Buscar por nome..."
+                                                    value={filtroNome}
+                                                    onChange={(e) => setFiltroNome(e.target.value)}
+                                                />
+
+                                                <button
+                                                    className="btn-ordem"
+                                                    onClick={() => setOrdem(ordem === "asc" ? "desc" : "asc")}
+                                                >
+                                                    {ordem === "asc" ? "A → Z" : "Z → A"}
+                                                </button>
+                                            </div>
                                         </th>
 
-                                        <th>
-                                            Status
-                                            <select
-                                            value={filtroStatus}
-                                            onChange={(e) => setFiltroStatus(e.target.value)}
-                                            >
-                                                <option value="todos">Todos</option>
-                                                <option value="ativos">Ativos</option>
-                                                <option value="inativos">Inatiovos</option>
-                                            </select>
+                                        <th className="col-status">
+                                            <div className="th-linha">
+                                                <span className="th-titulo">Status</span>
+
+                                                <select
+                                                    value={filtroStatus}
+                                                    onChange={(e) => setFiltroStatus(e.target.value)}
+                                                >
+                                                    <option value="todos">Todos</option>
+                                                    <option value="ativos">Ativos</option>
+                                                    <option value="inativos">Inativos</option>
+                                                </select>
+                                            </div>
                                         </th>
+
+                                        <th className="col-acoes">Ações</th>
                                     </tr>
                                 </thead>
 
@@ -215,13 +248,15 @@ function Produtos(){
                                             <td>{produto.nome}</td>
 
                                             <td>{produto.ativo ? "Ativo" : "Inativo"}</td>
-                                        
-                                            <td>
-                                                <button onClick={() => alterarStatusProduto(produto)}>{produto.ativo ? "Desativar" : "Ativar"}</button>
-                                            </td>
 
-                                            <td>
-                                                <button onClick={() => setProduto(produto)}>Editar</button>
+                                            <td className="col-acoes">
+                                                <button onClick={() => alterarStatusProduto(produto)}>
+                                                    {produto.ativo ? "Desativar" : "Ativar"}
+                                                </button>
+
+                                                <button onClick={() => setProduto(produto)}>
+                                                    Editar
+                                                </button>
                                             </td>
 
                                         </tr>
@@ -231,39 +266,42 @@ function Produtos(){
                             </table>
 
                             {produto && (
-
                                 <dialog open>
+
+                                    <h2>Editar Produto</h2>
 
                                     <form onSubmit={(event) => editarProduto(event, produto)}>
 
                                         <label htmlFor="nomeEditar">Nome:</label>
-                                    
+
                                         <input
-                                        type="text"
-                                        id="nomeEditar"
-                                        value={produto.nome}
-                                        onChange={(e) => setProduto({
-                                            ...produto,
-                                            nome: e.target.value
-                                        })}
-                                        required
+                                            type="text"
+                                            id="nomeEditar"
+                                            value={produto.nome}
+                                            onChange={(e) => setProduto({
+                                                ...produto,
+                                                nome: e.target.value
+                                            })}
+                                            required
                                         />
-                                        
+
                                         <button type="submit">Salvar</button>
 
-                                        <button type="button" onClick={() => setProduto(undefined)}>Cancelar</button>
+                                        <button type="button" onClick={() => setProduto(undefined)}>
+                                            Cancelar
+                                        </button>
                                     </form>
 
                                 </dialog>
                             )}
-                    
+
                         </div>
 
-                    </div > 
-                        
+                    </div>
+
                 </section>
 
-                <div className="painel">
+                <div className="painel-relatorios limitado">
                     <h3>Relatório mensal</h3>
 
                     <div className="filtros-relatorio">

@@ -10,7 +10,7 @@ function App() {
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<Pessoas />}></Route>
+                <Route path="/" element={<Escala />}></Route>
                 <Route path="/escala" element={<Escala />}></Route>
                 <Route path="/pessoas" element={<Pessoas />}></Route>
                 <Route path="/produtos" element={<Produtos />}></Route>

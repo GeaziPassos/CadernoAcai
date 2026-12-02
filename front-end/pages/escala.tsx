@@ -359,7 +359,8 @@ const produtosOptions = () => {
 
           <div className="lista-maquinas-escala">
 
-            {maquinas.map((maq) => (
+            {maquinas.filter(maquina => maquina.ativo === true).
+            map((maq) => (
               <div className="maquina-container" key={maq.id}>
                 <p>{maq.linha}</p>
 

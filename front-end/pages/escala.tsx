@@ -330,10 +330,6 @@ const produtosOptions = () => {
               Hoje
             </button>
 
-            <span className="dia-semana">
-              {obterDiaSemana(dataEscala)}
-            </span>
-
           </div>
 
           <div className="header-acoes">

@@ -342,7 +342,7 @@ const produtosOptions = () => {
               {alteracoesNaoSalvas
                 ? "Alterações não salvas"
                 : salvoEm
-                  ? `Salvo às ${salvoEm}`
+                  ? `Escala salva`
                   : "Escala carregada"}
             </span>
 

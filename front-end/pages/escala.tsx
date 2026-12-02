@@ -1,4 +1,4 @@
-import "./escala.css";
+﻿import "./escala.css";
 
 import { useState, useEffect } from 'react';
 import Sidebar from '../components/sidebar.js';
@@ -279,9 +279,7 @@ const produtosOptions = () => {
         <header className="escala-header">
 
           <div className="header-identificacao">
-            <strong>CadernoAçaí</strong>
-            <span>·</span>
-            <span>Escala</span>
+            <h2>Escala</h2>
           </div>
 
           <div className="header-data">
@@ -371,6 +369,7 @@ const produtosOptions = () => {
 
                 <Select
                   className="nomes-list"
+                  placeholder="Pessoas..."
                   isMulti
                   options={pessoasOptions(maq.id)}
 
@@ -393,6 +392,7 @@ const produtosOptions = () => {
 
                 <Select
                   className="produtos-list"
+                  placeholder="Produto..."
                   options={produtosOptions()}
                   value={
                     produtosOptions().find(
